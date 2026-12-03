@@ -1,0 +1,112 @@
+{
+  "english": "អង់គ្លេស",
+  "khmer": "ខ្មែរ",
+  "menus": {
+    "products": "ទំនិញ",
+    "dashboard": "ផ្ទាំងគ្រប់គ្រង",
+    "categories": "ប្រភេទ",
+    "units": "ខ្នាត",
+    "users": "អ្នកប្រើប្រាស់",
+    "variants": "ជម្រើស",
+    "customers": "អតិថិជន",
+    "orders": "ការទិញ"
+  },
+  "percentage": "ជាភាគរយ (%)",
+  "fixed": "ជាតម្លៃ ($)",
+  "haveVariants": "មានជម្រើសផ្សេងទៀត?",
+  "form": {
+    "signIn": {
+      "welcomeBack": "សូមស្វាគមន៍!",
+      "desc": "សូមបញ្ចូលឈ្មោះគណនី និង ពាក្យសម្ងាត់ដើម្បីចូលប្រើប្រាស់ប្រព័ន្ធ"
+    },
+    "file": {
+      "5mbAllow": "ទទួលតែ 5MB ប៉ុណ្ណោះ"
+    },
+    "input": {
+      "email": "អ៊ីមែល",
+      "username": "ឈ្មោះគណនី",
+      "password": "ពាក្យសម្ងាត់",
+      "search": "ស្វែងរក...",
+      "category": "ប្រភេទ",
+      "name": "ឈ្មោះ"
+    }
+  },
+  "table": {
+    "columns": {
+      "no": "ល.រ",
+      "icon": "រូបភាព",
+      "thumbnail": "រូបភាព",
+      "status": "ស្ថានភាព",
+      "actions": "សកម្មភាព",
+      "name_en": "ឈ្មោះអង់គ្លេស",
+      "name_km": "ឈ្មោះខ្មែរ",
+      "createdAt": "បង្កើតនៅ",
+      "joinedAt": "ចូលរួមនៅ",
+      "updatedAt": "កែប្រែនៅ",
+      "values": "តម្លៃ",
+      "price": "តម្លៃ",
+      "discountType": "ប្រភេទនៃការបញ្ចុះតម្លៃ",
+      "discount": "បញ្ចុះតម្លៃ",
+      "images": "រូបភាពផ្សេងៗ",
+      "totalOrders": "ការកម្មង់ទិញសរុប",
+      "phone": "លេខទូរស័ព្ទ",
+      "description": "ពណ៌នា"
+    }
+  },
+  "searchProducts": "ស្វែងរកទំនិញ...",
+  "signIn": "ចូលប្រើប្រាស់",
+  "signOut": "ចាកចេញ",
+  "general": "ទូទៅ",
+  "manageCategories": "គ្រប់គ្រងប្រភេទ",
+  "manageUnits": "គ្រប់គ្រងខ្នាត",
+  "manageVariants": "គ្រប់គ្រងជម្រើស",
+  "manageProducts": "គ្រប់គ្រងទំនិញ",
+  "manageCustomers": "គ្រប់គ្រងអតិថិជន",
+  "noData": "មិនមានទិន្នន័យ",
+  "loading": "កំពុងដំណើរការ",
+  "addMore": "បន្ថែម",
+  "back": "ត្រឡប់ក្រោយ",
+  "crud": {
+    "create": "បង្កើតថ្មី",
+    "save": "រក្សាទុក",
+    "update": "កែប្រែ",
+    "delete": "លុប",
+    "confirm": "បញ្ជាក់",
+    "cancel": "ច្រានចោល",
+    "deleteTitle": "តើអ្នកប្រាកដទេថានឹងលុបវា?",
+    "deleteText": "បន្ទាប់ពីលុបរួច, អ្នកនឹងមិនអាចយកវាមកវិញបានទេ",
+    "category": {
+      "searchText": "ស្វែងរកប្រភេទ...",
+      "createText": "បង្កើតប្រភេទថ្មី",
+      "updateText": "កែប្រែប្រភេទ"
+    },
+    "unit": {
+      "searchText": "ស្វែងរកខ្នាត...",
+      "createText": "បង្កើតខ្នាតថ្មី",
+      "updateText": "កែប្រែខ្នាត"
+    },
+    "variant": {
+      "searchText": "ស្វែងរកជម្រើស...",
+      "createText": "បង្កើតជម្រើសថ្មី",
+      "updateText": "កែប្រែជម្រើស"
+    },
+    "product": {
+      "searchText": "ស្វែងរកទំនិញ...",
+      "createText": "បង្កើតទំនិញថ្មី",
+      "updateText": "កែប្រែទំនិញ"
+    },
+    "customer": {
+      "searchText": "ស្វែងរកឈ្មោះអតិថិជន..."
+    }
+  },
+  "alert": {
+    "success": {
+      "created": "បង្កើតដោយជោគជ័យ",
+      "updated": "កែប្រែដោយជោគជ័យ",
+      "deleted": "លុបដោយជោគជ័យ"
+    },
+    "error": {
+      "internalServer": "បញ្ហាបច្ចេកទេស! សូមព្យាយាមម្ដងទៀត"
+    }
+  }
+}

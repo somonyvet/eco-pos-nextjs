@@ -1,0 +1,17 @@
+@font-face {
+    font-family: 'Google Sans';
+    src: url("../components/assets/fonts/GoogleSans-Regular.ttf") format('truetype');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Koh Santepheap';
+    src: url("../components/assets/fonts/KohSantepheap-Regular.ttf") format('truetype');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url("../components/assets/fonts/Inter_28pt-Medium.ttf") format('truetype');
+    font-display: swap;
+}

@@ -1,0 +1,112 @@
+{
+  "english": "English",
+  "khmer": "Khmer",
+  "menus": {
+    "products": "Products",
+    "dashboard": "Dashboard",
+    "categories": "Categories",
+    "units": "Units",
+    "users": "Users",
+    "variants": "Variants",
+    "customers": "Customers",
+    "orders": "Orders"
+  },
+  "percentage": "Percentage (%)",
+  "fixed": "Fixed ($)",
+  "haveVariants": "Have variants?",
+  "form": {
+    "signIn": {
+      "welcomeBack": "Welcome Back!",
+      "desc": "Enter username and password to sign in"
+    },
+    "file": {
+      "5mbAllow": "Allow only 5MB"
+    },
+    "input": {
+      "email": "Email",
+      "username": "Username",
+      "password": "Password",
+      "search": "Search...",
+      "category": "Category",
+      "name": "Name"
+    }
+  },
+  "table": {
+    "columns": {
+      "no": "No",
+      "icon": "Icon",
+      "thumbnail": "Thumbnail",
+      "status": "Status",
+      "actions": "Actions",
+      "name_en": "English name",
+      "name_km": "Khmer name",
+      "createdAt": "Created At",
+      "joinedAt": "Joined At",
+      "updatedAt": "Updated At",
+      "values": "Values",
+      "price":  "Price",
+      "discountType": "Discount type",
+      "discount": "Discount",
+      "images": "Images",
+      "totalOrders": "Total Orders",
+      "phone": "Phone Number",
+      "description": "Description"
+    }
+  },
+  "searchProducts": "Search products...",
+  "signIn": "Sign In",
+  "signOut": "Sign Out",
+  "general": "General",
+  "manageCategories": "Manage categories",
+  "manageUnits": "Manage units",
+  "manageVariants": "Manage variants",
+  "manageProducts": "Manage products",
+  "manageCustomers": "Manage customers",
+  "noData": "No data",
+  "loading": "Loading",
+  "addMore": "Add more",
+  "back": "Back",
+  "crud": {
+    "create": "Create",
+    "save": "Save",
+    "update": "Update",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "deleteTitle": "Are you sure to delete this?",
+    "deleteText": "After deletion, the item will not be able to restore",
+    "category": {
+      "searchText": "Search category...",
+      "createText": "Create new category",
+      "updateText": "Update category"
+    },
+    "unit": {
+      "searchText": "Search unit...",
+      "createText": "Create new unit",
+      "updateText": "Update unit"
+    },
+    "variant": {
+      "searchText": "Search variant...",
+      "createText": "Create new variant",
+      "updateText": "Update variant"
+    },
+    "product": {
+      "searchText": "Search product...",
+      "createText": "Create new product",
+      "updateText": "Update product"
+    },
+    "customer": {
+      "searchText": "Search name..."
+    }
+  },
+  "alert": {
+    "success": {
+      "created": "Created successfully",
+      "updated": "Updated successfully",
+      "deleted": "Deleted successfully"
+    },
+    "error": {
+      "internalServer": "Internal server error"
+    }
+  }
+}
