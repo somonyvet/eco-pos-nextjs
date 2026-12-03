@@ -50,7 +50,7 @@ const popBatch = (b: Doc, withSupplier = false) => {
     if (withSupplier) out.supplier = popSupplier(b.supplier);
     return out;
 };
-const popImportList = (i: Doc) => ({...clone(i), supplier: popSupplier(i.supplier)});
+const popImportList = (i: Doc): Doc => ({...clone(i), supplier: popSupplier(i.supplier)});
 const popImportDetail = (i: Doc) => {
     const out = popImportList(i);
     out.items = out.items.map((it: Doc) => ({...it, variant: popVariant(it.variant)}));
@@ -218,7 +218,7 @@ const buildImportPayload = (body: Doc) => {
     delete p.supplierId;
     p.exchangeRate = Number(p.exchangeRate) || 4000;
     p.items = (p.items ?? []).map((item: Doc) => {
-        const it = {...item, variant: idOf(item.variant)};
+        const it: Doc = {...item, variant: idOf(item.variant)};
         delete it.variantId;
         return {...it, totalCost: {total: Number(it.costPerImportUnit) * Number(it.importQty), currency: it.importUnitCurrency}};
     });
@@ -272,6 +272,7 @@ const createProduct = (payload: Doc) => {
 };
 
 const importProductsFromExcel = async (req: NextApiRequest, res: Res) => {
+    const createdCategoryIds: string[] = [];
     try {
         const file = (await parseFiles(req))[0];
         if (!file) throw new Error("Excel file is required");
@@ -304,6 +305,7 @@ const importProductsFromExcel = async (req: NextApiRequest, res: Res) => {
                 if (!c) {
                     c = {_id: newId(), name: catName, description: "", status: true, createdAt: now(), updatedAt: now(), __v: 0};
                     db().categories.push(c);
+                    createdCategoryIds.push(c._id);
                 }
                 categoryId = c._id;
             }
@@ -330,13 +332,17 @@ const importProductsFromExcel = async (req: NextApiRequest, res: Res) => {
             data: {totalProducts: products.length, totalVariants: products.reduce((c, p) => c + p.variants.length, 0), products}
         });
     } catch (err: any) {
+        // Same as the real import: undo categories created by a failed import.
+        db().categories = db().categories.filter(x => !createdCategoryIds.includes(x._id));
         return badRequest(res, err.message);
     }
 };
 
 // ---------- router ----------
 export const mockApiHandler = async (req: NextApiRequest, res: Res) => {
-    const segs = ([] as string[]).concat(req.query.path ?? []).map(decodeURIComponent);
+    // After the middleware rewrite req.url is still the original "/api/..." URL.
+    const pathname = (req.url ?? "").split("?")[0].replace(/^\/api(\/mock)?\/?/, "");
+    const segs = pathname.split("/").filter(Boolean).map(decodeURIComponent);
     const [resource, a, b, c] = segs;
     const isMultipart = String(req.headers["content-type"] ?? "").includes("multipart/form-data");
     if (!isMultipart && !["GET", "HEAD"].includes(req.method ?? "GET"))
