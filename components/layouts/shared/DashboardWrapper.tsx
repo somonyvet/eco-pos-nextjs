@@ -17,7 +17,8 @@ const DashboardWrapper: FC<Props> = ({title, subTitle, action, children, classNa
     return <Card className={cn("h-full overflow-y-auto pb-0", className)}>
         <CardHeader>
             <div>
-                <CardTitle>{t(title)}</CardTitle>
+                {/* <CardTitle>{t(title)}</CardTitle> */}
+                <CardTitle className="!text-[17px] font-semibold tracking-tight">{t(title)}</CardTitle>
                 {subTitle && <CardDescription>{t(subTitle)}</CardDescription>}
             </div>
             {action && <CardAction>{action}</CardAction>}

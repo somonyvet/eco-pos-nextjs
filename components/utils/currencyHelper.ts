@@ -46,3 +46,16 @@ export const getPriceByCurrency = (
 
     return convertCurrencyValue(numericPrice, currency, targetCurrency, rate);
 }
+
+
+// ---------- POS money helpers ----------
+// Riel has no coins, so riel amounts are rounded to the nearest 100.
+export const roundKhr = (value: number) => Math.round(value / 100) * 100;
+
+export const usdToKhr = (value: number, rate: number = USD_TO_KHR_RATE) => roundKhr(value * getNormalizedRate(rate));
+
+export const formatUsd = (value: number = 0) => `$${Number(value || 0).toFixed(2)}`;
+
+export const formatKhr = (value: number = 0) => `${Math.round(value || 0).toLocaleString("en-US")}៛`;
+
+export const formatUsdKhr = (value: number = 0) => `${formatUsd(value)} / ${formatKhr(usdToKhr(value))}`;

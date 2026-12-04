@@ -29,8 +29,8 @@ export default function App({Component, pageProps}: AppPropsWithLayout) {
         <div>
             <Head>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-                <title>Prosethepheap Pharmacy</title>
-                <link rel="icon" href="/favicon.ico"/>
+                <title>Eco Pos System</title>
+                <link rel="icon" type="image/png" href="/x_logo_icon.png"/>
             </Head>
             <Provider store={makeStore()}>
                 <AosWrapper>

@@ -9,7 +9,13 @@
     "users": "Users",
     "variants": "Variants",
     "customers": "Customers",
-    "orders": "Orders"
+    "orders": "Orders",
+    "salesHeader": "Sales",
+    "manageHeader": "Manage",
+    "pos": "POS / Sale",
+    "tables": "Tables",
+    "menu": "Menu",
+    "qrMenu": "QR Menu"
   },
   "percentage": "Percentage (%)",
   "fixed": "Fixed ($)",
@@ -17,7 +23,11 @@
   "form": {
     "signIn": {
       "welcomeBack": "Welcome Back!",
-      "desc": "Enter username and password to sign in"
+      "desc": "Enter username and password to sign in",
+      "tagline": "Coffee by day, beer by night.",
+      "feature1": "Fast sale for takeaway and tables",
+      "feature2": "Cash in USD / KHR and KHQR",
+      "feature3": "Daily sales at a glance"
     },
     "file": {
       "5mbAllow": "Allow only 5MB"
@@ -44,7 +54,7 @@
       "joinedAt": "Joined At",
       "updatedAt": "Updated At",
       "values": "Values",
-      "price":  "Price",
+      "price": "Price",
       "discountType": "Discount type",
       "discount": "Discount",
       "images": "Images",
@@ -97,7 +107,8 @@
     },
     "customer": {
       "searchText": "Search name..."
-    }
+    },
+    "close": "Close"
   },
   "alert": {
     "success": {
@@ -107,6 +118,220 @@
     },
     "error": {
       "internalServer": "Internal server error"
+    }
+  },
+  "pos": {
+    "session": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening (Pub)"
+    },
+    "status": {
+      "open": "Open",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "tableStatus": {
+      "free": "Free",
+      "busy": "Busy",
+      "closed": "Closed"
+    },
+    "zone": {
+      "Indoor": "Indoor",
+      "Outdoor": "Outdoor",
+      "Bar": "Bar"
+    },
+    "iceLevel": {
+      "No ice": "No ice",
+      "Less ice": "Less ice",
+      "Normal ice": "Normal ice",
+      "Extra ice": "Extra ice"
+    },
+    "payment": {
+      "title": "Payment",
+      "desc": "Choose how the customer pays",
+      "cash": "Cash",
+      "khqr": "KHQR",
+      "method": "Payment",
+      "receivedUsd": "Received USD",
+      "receivedKhr": "Received Riel",
+      "exact": "Exact",
+      "remaining": "Still to pay",
+      "change": "Change to give",
+      "confirm": "Confirm payment",
+      "confirmKhqr": "Customer has paid",
+      "khqrDemo": "Demo QR only. Not connected to a bank yet."
+    },
+    "receipt": {
+      "orderNo": "Order No",
+      "date": "Date",
+      "type": "Type",
+      "cashier": "Cashier",
+      "paidBy": "Paid by",
+      "print": "Print",
+      "paidTitle": "Payment complete",
+      "billTitle": "Bill",
+      "unpaidBill": "UNPAID BILL"
+    },
+    "tableForm": {
+      "createText": "New Table",
+      "updateText": "Edit Table"
+    },
+    "menuForm": {
+      "createText": "New Menu Item",
+      "updateText": "Edit Menu Item",
+      "nameEn": "Name (English)",
+      "nameKh": "Name (Khmer)",
+      "priceUsd": "Price ($)",
+      "picture": "Picture",
+      "emojiHint": "No photo? Pick an icon to show on the POS:",
+      "sizes": "Sizes",
+      "addSize": "Add size",
+      "sizesHint": "Optional. Add sizes like S / M / L, or Glass / Bucket for beer. Each size has its own price.",
+      "drinkOptions": "Sugar & ice options",
+      "drinkOptionsHint": "Ask sugar level and ice when this item is ordered"
+    },
+    "stats": {
+      "sales": "Sales",
+      "orders": "Orders",
+      "paidOrders": "Paid orders",
+      "average": "Average Order",
+      "openTables": "Open Tables",
+      "byHour": "Sales by Hour",
+      "payments": "Payment Methods",
+      "bestSellers": "Best Sellers",
+      "latestOrders": "Latest Orders",
+      "cashInDrawer": "Cash in drawer"
+    },
+    "alert": {
+      "paid": "Payment complete",
+      "cancelled": "Order cancelled",
+      "selectTable": "Please choose a table",
+      "tabOpened": "Order sent to table",
+      "tabUpdated": "Table order updated",
+      "totalChanged": "The customer ordered more by QR. The total changed, please check it and pay again."
+    },
+    "takeaway": "Takeaway",
+    "dineIn": "Table",
+    "table": "Table",
+    "selectTable": "Choose a table",
+    "seats": "seats",
+    "items": "items",
+    "currentOrder": "Current Order",
+    "editingTab": "Adding to table order",
+    "leaveTab": "Leave",
+    "clear": "Clear",
+    "emptyCart": "Tap a menu item to start an order",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "totalRiel": "Total (Riel)",
+    "discountPlaceholder": "Discount $",
+    "orderNote": "Order note",
+    "sendToTable": "Send to table",
+    "updateTab": "Update table",
+    "pay": "Pay",
+    "charge": "Charge",
+    "newOrder": "New order",
+    "showAllMenu": "Show all menu",
+    "searchMenu": "Search menu...",
+    "allCategories": "All",
+    "allTimes": "All times",
+    "allStatus": "All status",
+    "noMenu": "No menu for this time",
+    "from": "from",
+    "size": "Size",
+    "sugar": "Sugar",
+    "ice": "Ice",
+    "note": "Note",
+    "notePlaceholder": "e.g. less sweet, no onion",
+    "qty": "Quantity",
+    "addToOrder": "Add",
+    "price": "Price",
+    "sellTime": "Sell time",
+    "zoneLabel": "Zone",
+    "openTab": "Open order",
+    "newTab": "New order",
+    "addItems": "Add items",
+    "printBill": "Print bill",
+    "closeAndPay": "Close & pay",
+    "cancelTab": "Cancel order",
+    "cancelTabTitle": "Cancel this table order?",
+    "cancelTabText": "The order will be marked as cancelled and the table becomes free.",
+    "openTabsTotal": "Open orders total",
+    "openInPos": "Open in POS",
+    "tablesSubTitle": "Tap a free table to start an order, or a busy table to add items and pay",
+    "menuSubTitle": "Drinks, beer and food, and the time of day each one is sold",
+    "ordersSubTitle": "All sales and table orders",
+    "searchOrder": "Search order no...",
+    "dashboardTitle": "Sales Dashboard",
+    "viewAllOrders": "View all orders",
+    "layout": {
+      "newSale": "New sale",
+      "cafePub": "Café & Pub",
+      "credit": "Designed & Developed by Axiom",
+      "nowServing": "Now serving",
+      "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+      }
+    },
+    "noFreeTable": "No free table",
+    "today": "Today",
+    "each": "each"
+  },
+  "qr": {
+    "title": "QR codes for tables",
+    "subTitle": "Each table has its own QR code. Customers scan it to see the menu and send orders to that table.",
+    "menuLink": "Menu address (used inside every QR code)",
+    "reset": "Use this computer's address",
+    "localWarning": "Phones cannot open “localhost”. Change the link to this computer's Wi-Fi address (for example http://192.168.1.10:3000/m) or to your website domain before printing.",
+    "print": "Print card",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "autoUpdate": "Prices and items update by themselves when you change the Menu page. No need to print again.",
+    "phonePreview": "What customers see",
+    "public": {
+      "search": "Search drinks, food, beer...",
+      "now": "Now",
+      "allDay": "All day",
+      "empty": "Nothing found",
+      "loadError": "Cannot load the menu. Please ask our staff.",
+      "viewOnly": "Ready to order? Please call our staff.",
+      "priceNote": "Prices in USD · 1$ = 4,000៛",
+      "orderHere": "Order from your phone, we bring it to your table",
+      "tableClosed": "Ordering is closed for this table. Please ask our staff.",
+      "tableNotFound": "This table QR code is not valid any more. You can still see the menu. Please ask our staff.",
+      "myOrder": "My order",
+      "added": "added",
+      "viewCart": "View my cart",
+      "yourCart": "Your cart",
+      "cartHint": "Check your items, then send the order to our staff.",
+      "notePlaceholder": "Note for staff (optional), e.g. no chili",
+      "sendOrder": "Send order",
+      "sendError": "Could not send the order. Please try again or ask our staff.",
+      "sentTitle": "Order sent!",
+      "sentText": "Our staff got your order and will bring it to table {{table}}.",
+      "orderMore": "Order more",
+      "noOrderYet": "No order yet for this table.",
+      "askBill": "When you are ready, ask our staff for the bill.",
+      "payAtCounter": "Order here, pay with our staff (cash or KHQR)."
+    },
+    "printAll": "Print all {{count}} table cards",
+    "perTable": "Print each card and put it on its own table. The code knows which table it is.",
+    "staffAlert": "When a customer orders, staff get a pop-up with a sound, and the table shows 📱 New.",
+    "generalTitle": "Menu only",
+    "generalSub": "For the counter, door or social media",
+    "canOrder": "Can order",
+    "viewOnly": "View only",
+    "previewNote": "Orders sent from this preview are real (they go to the table).",
+    "staff": {
+      "newOrder": "new order from QR",
+      "view": "View",
+      "newItems": "{{count}} new",
+      "newItemsLong": "The customer ordered {{count}} item(s) by QR. Please prepare them.",
+      "fromQr": "Ordered by the customer (QR)"
     }
   }
 }

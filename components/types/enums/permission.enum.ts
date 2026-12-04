@@ -49,6 +49,25 @@ export const PermissionEnum = {
         VIEW: 'export.view',
         CREATE: 'export.create',
         UPDATE: 'export.update'
+    },
+    // POS
+    MENU: {
+        VIEW: 'menu.view',
+        CREATE: 'menu.create',
+        UPDATE: 'menu.update',
+        DELETE: 'menu.delete'
+    },
+    TABLE: {
+        VIEW: 'table.view',
+        CREATE: 'table.create',
+        UPDATE: 'table.update',
+        DELETE: 'table.delete'
+    },
+    ORDER: {
+        VIEW: 'order.view',
+        CREATE: 'order.create',
+        UPDATE: 'order.update',
+        CANCEL: 'order.cancel'
     }
 }
 

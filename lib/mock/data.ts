@@ -2,8 +2,13 @@
 // Shapes follow the mongoose models in /models. Dates are relative to "today"
 // so the dashboard (today's imports/exports, expiring stock) always has data.
 import {format, subDays, addDays} from "date-fns";
+import {cafeCategories, cafeMenu, cafeOrders, cafeTables} from "@/lib/mock/pos-data";
 
 export type Doc = Record<string, any>;
+
+// Changes every time this file (or a file it imports, like pos-data.ts) is
+// reloaded, so the fake API rebuilds its data instead of keeping a stale copy.
+export const SEED_ID = `${Date.now()}-${Math.random()}`;
 
 export interface MockDb {
     users: Doc[];
@@ -15,6 +20,12 @@ export interface MockDb {
     batches: Doc[];
     imports: Doc[];
     exports: Doc[];
+    // POS (café & pub)
+    menuItems: Doc[];
+    tables: Doc[];
+    orders: Doc[];
+    // Orders sent by customers from the table QR code (for staff alerts)
+    qrEvents: Doc[];
     files: Map<string, {buffer: Buffer; mimetype: string; name: string}>;
 }
 
@@ -50,10 +61,15 @@ export const createSeed = (): MockDb => {
         ["First Aid", "Bandages, antiseptics and dressings", true],
         ["Skin Care", "Creams and ointments", false],
     ];
-    const categories = categoryList.map(([name, description, status], i) => ({
+    // Old pharmacy categories are no longer served; the café categories replace them.
+    const pharmacyCategories = categoryList.map(([name, description, status], i) => ({
         _id: oid("a3", i + 1), name, description, status, ...stamps(-110 + i)
     }));
-    const cat = (name: string) => categories.find(c => c.name === name)!._id;
+    const cat = (name: string) => pharmacyCategories.find(c => c.name === name)!._id;
+    const categories = cafeCategories();
+    const menuItems = cafeMenu(categories);
+    const tables = cafeTables();
+    const orders = cafeOrders(menuItems, tables);
 
     const supplierList: [string, string, string, string, boolean][] = [
         ["Mekong Medical Supply", "sales@mekongmedical.example", "012111222", "St. 271, Phnom Penh", true],
@@ -246,5 +262,5 @@ export const createSeed = (): MockDb => {
         };
     });
 
-    return {users, units, categories, suppliers, products, variants, batches, imports, exports, files: new Map()};
+    return {users, units, categories, suppliers, products, variants, batches, imports, exports, menuItems, tables, orders, qrEvents: [], files: new Map()};
 };

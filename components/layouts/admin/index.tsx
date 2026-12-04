@@ -8,9 +8,11 @@ import {useLoading} from "@redux/hooks/loadingHook";
 import {Spinner} from "@ui/spinner";
 import Header from "@/components/layouts/header";
 import SidebarWrapper from "@/components/layouts/sidebar";
-import Footer from "@/components/layouts/footer";
+// Footer text now lives in the sidebar
+// import Footer from "@/components/layouts/footer";
 import {useAuth} from "@redux/hooks/authHook";
 import {Toaster} from "@ui/sonner";
+import QrOrderNotifier from "@/components/modules/qr-menu/QrOrderNotifier";
 
 interface Props {
     children: ReactNode;
@@ -56,14 +58,23 @@ const AdminLayout: FC<Props> = ({children}) => {
             <span>{t("loading")}...</span>
         </div>}
         <Toaster/>
+        {token && <QrOrderNotifier/>}
         <SidebarProvider>
             <SidebarWrapper/>
-            <SidebarInset className="h-screen overflow-hidden">
+            {/* <SidebarInset className="h-screen overflow-hidden">
                 <Header/>
                 <div className="p-4 md:p-5 lg-p-5.5 h-full flex flex-col w-full mx-auto overflow-x-hidden">
                     <main className="grow w-full overflow-x-hidden">{children}</main>
                 </div>
                 <Footer/>
+            </SidebarInset> */}
+            <SidebarInset className="h-screen overflow-hidden bg-background">
+                <div className="h-full overflow-y-auto thin-scroll">
+                    <Header/>
+                    <div className="p-3 md:p-5 w-full mx-auto max-w-[1800px]">
+                        <main className="w-full">{children}</main>
+                    </div>
+                </div>
             </SidebarInset>
         </SidebarProvider>
     </Fragment>

@@ -41,7 +41,9 @@ const SelectForm: FC<Props> = ({id, name, title, required = false, className, pl
         {title && <Label htmlFor={id}>{t(title)} {required && <span className="text-destructive">*</span>}</Label>}
         <Select value={value ?? form?.values[name]} name={name} onValueChange={handleValueChange} disabled={disabled}>
             <SelectTrigger className={cn("h-10 w-full", className)}>
-                {placeholder && <SelectValue placeholder={t(placeholder)}/>}
+                {/* {placeholder && <SelectValue placeholder={t(placeholder)}/>} */}
+                {/* Always render the value, otherwise a select without placeholder shows blank */}
+                <SelectValue placeholder={placeholder ? t(placeholder) : undefined}/>
             </SelectTrigger>
             <SelectContent className="z-999" position="popper">
                 <SelectGroup>

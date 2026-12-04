@@ -27,12 +27,23 @@ const Profile = () => {
 
     return <DropdownMenu>
         <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="px-3 py-1.5 h-full rounded-none">
+            {/* <Button variant="ghost" className="px-3 py-1.5 h-full rounded-none">
                 <div className="text-end">
                     <p className="text-sm">{user?.name}</p>
                     <p className="text-gray-500 text-xs">{user?.role}</p>
                 </div>
                 <ImageFallback src={user?.avatar ?? "https://img.freepik.com/premium-vector/green-user-account-profile-flat-icon-apps-websites_1254296-1186.jpg"} alt="avatar" width={35} height={35} className="object-cover rounded-full"/>
+            </Button> */}
+            <Button variant="ghost" className="pl-1.5 pr-2.5 h-10 rounded-full gap-2 hover:bg-white">
+                {user?.avatar
+                    ? <ImageFallback src={user.avatar} alt="avatar" width={32} height={32} className="object-cover rounded-full size-8"/>
+                    : <span className="size-8 rounded-full bg-gradient-to-br from-primary to-[#2f7aa3] text-white font-semibold flex items-center justify-center !text-sm">
+                        {String(user?.name ?? "?").charAt(0).toUpperCase()}
+                    </span>}
+                <div className="text-start leading-tight hidden sm:block">
+                    <p className="!text-sm font-medium">{user?.name}</p>
+                    <p className="text-muted-foreground !text-[11px] capitalize">{user?.role}</p>
+                </div>
             </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-40" align="end">

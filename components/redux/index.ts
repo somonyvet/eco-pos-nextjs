@@ -9,6 +9,10 @@ import batchSlice from "@redux/reducers/batchSlice";
 import exportSlice from "@redux/reducers/exportSlice";
 import dashboardSlice from "@redux/reducers/dashboardSlice";
 import unitSlice from "@redux/reducers/unitSlice";
+import menuItemSlice from "@redux/reducers/menuItemSlice";
+import tableSlice from "@redux/reducers/tableSlice";
+import orderSlice from "@redux/reducers/orderSlice";
+import posSlice from "@redux/reducers/posSlice";
 
 export const makeStore = () => {
     return configureStore({
@@ -22,7 +26,12 @@ export const makeStore = () => {
             product: productSlice,
             import: importSlice,
             batch: batchSlice,
-            export: exportSlice
+            export: exportSlice,
+            // POS
+            menuItem: menuItemSlice,
+            table: tableSlice,
+            order: orderSlice,
+            pos: posSlice
         }
     })
 }

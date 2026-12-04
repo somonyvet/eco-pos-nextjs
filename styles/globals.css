@@ -9,14 +9,17 @@
 /* Base variables for shadcn */
 :root {
     --header-height: 80px;
-    --background: oklch(1 0 0);
+    /* --background: oklch(1 0 0); */
+    --background: #f4f6f8; /* soft app canvas, cards stay white */
     --foreground: oklch(0.15 0 0);
-    --radius: 0.625rem;
+    /* --radius: 0.625rem; */
+    --radius: 0.75rem;
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: #46942e;
+    /* --primary: #46942e; */
+    --primary: #1d4e6b; /* Axiom navy (from x_logo) */
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -25,22 +28,35 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    /* --border: oklch(0.922 0 0); */
+    /* --input: oklch(0.922 0 0); */
+    /* --ring: oklch(0.708 0 0); */
+    --border: #e7eaee;
+    --input: #dfe3e8;
+    --ring: #1d4e6b;
+    --gold: #f5a524; /* coffee / beer accent */
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: #F3F4F4;
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: rgba(0, 0, 0, 0.2);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    /* --sidebar: #F3F4F4; */
+    /* --sidebar-foreground: oklch(0.145 0 0); */
+    /* --sidebar-primary: oklch(0.205 0 0); */
+    /* --sidebar-primary-foreground: oklch(0.985 0 0); */
+    /* --sidebar-accent: rgba(0, 0, 0, 0.2); */
+    /* --sidebar-accent-foreground: oklch(0.205 0 0); */
+    /* --sidebar-border: oklch(0.922 0 0); */
+    /* --sidebar-ring: oklch(0.708 0 0); */
+    /* Dark navy sidebar */
+    --sidebar: #0f2d40;
+    --sidebar-foreground: rgba(255, 255, 255, 0.78);
+    --sidebar-primary: #f5a524;
+    --sidebar-primary-foreground: #0f2d40;
+    --sidebar-accent: rgba(255, 255, 255, 0.08);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+    --sidebar-ring: #f5a524;
 }
 
 @theme inline {
@@ -77,6 +93,7 @@
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
     --color-card: var(--card);
+    --color-gold: var(--gold);
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
@@ -169,6 +186,36 @@ input[type=number] {
     appearance: none; /* Standard property for other browsers */
 }
 
+/* Thin, quiet scrollbars */
+.thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 45, 64, 0.18) transparent;
+}
+
 .dashboard-title {
     font-size: 2rem !important;
+}
+/* ---------- POS receipt printing ---------- */
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 4mm;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    .print-area,
+    .print-area * {
+        visibility: visible;
+    }
+
+    .print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 72mm;
+        max-width: 72mm;
+    }
 }

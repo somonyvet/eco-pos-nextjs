@@ -3,6 +3,7 @@
 // shape ({status, success, message, data, meta}) and populated fields.
 // Data lives in memory and resets when the dev server restarts.
 import {NextApiRequest, NextApiResponse} from "next";
+import {StoreInfo} from "@constants/site-configs";
 import jwt from "jsonwebtoken";
 import formidable from "formidable";
 import fs from "fs/promises";
@@ -10,10 +11,19 @@ import path from "path";
 import PDFDocument from "pdfkit";
 import * as XLSX from "xlsx";
 import {format} from "date-fns";
-import {createSeed, Doc, MockDb, newId} from "@/lib/mock/data";
+import {createSeed, Doc, MockDb, newId, SEED_ID} from "@/lib/mock/data";
+import {orderTotals} from "@/lib/mock/pos-data";
+import {getSessionByHour} from "@constants/sessions";
 
 const g = globalThis as any;
-const db = (): MockDb => (g.__mockDb ??= createSeed());
+const db = (): MockDb => {
+    // Rebuild when the seed files changed (hot reload keeps globalThis alive)
+    if (!g.__mockDb || g.__mockSeedId !== SEED_ID) {
+        g.__mockDb = createSeed();
+        g.__mockSeedId = SEED_ID;
+    }
+    return g.__mockDb;
+};
 
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 const isObjectId = (v: string) => /^[0-9a-fA-F]{24}$/.test(v);
@@ -392,6 +402,98 @@ export const mockApiHandler = async (req: NextApiRequest, res: Res) => {
         return send(res, {status: 200, success: true, data});
     }
 
+    // QR menu for customers: read-only, active items only, no login
+    if (resource === "public" && a === "menu" && req.method === "GET") {
+        const items = d.menuItems.filter(m => m.status)
+            .map(m => {
+                const {_id, name, nameKh, emoji, image, price, sizes, sessions, category, hasDrinkOptions} = clone(m);
+                return {_id, name, nameKh, emoji, image, price, sizes, sessions, category, hasDrinkOptions};
+            });
+        const used = new Set(items.map(m => m.category));
+        const categories = d.categories.filter(c => c.status && used.has(c._id)).map(c => ({_id: c._id, name: c.name}));
+        // ?table=<id> comes from the table QR code
+        const t = isObjectId(String(req.query.table ?? "")) ? findById(d.tables, String(req.query.table)) : null;
+        const table = t ? {_id: t._id, name: t.name, zone: t.zone, canOrder: !!t.status} : null;
+        return send(res, {status: 200, success: true, data: {store: StoreInfo, categories, items, table, session: getSessionByHour(new Date().getHours())}});
+    }
+
+    // Customer orders from the table QR code (no login)
+    if (resource === "public" && a === "orders") {
+        const tableId = String((req.method === "GET" ? req.query.table : req.body?.table) ?? "");
+        const t = isObjectId(tableId) ? findById(d.tables, tableId) : null;
+        if (!t) return badRequest(res, "Table not found. Please scan the QR code on your table again.");
+        const open = d.orders.find(o => o.status === "open" && o.table === t._id);
+
+        // What this table has ordered so far
+        if (req.method === "GET") {
+            if (!open) return send(res, {status: 200, success: true, data: null});
+            const {orderNo, items, subtotal, discount, total, createdAt} = clone(open);
+            return send(res, {status: 200, success: true, data: {orderNo, items, subtotal, discount, total, createdAt}});
+        }
+        if (req.method !== "POST") return notFoundRoute(res);
+        if (!t.status) return badRequest(res, "This table is closed. Please ask our staff.");
+
+        // Simple guard against double taps / spam: one order per table every 5 seconds
+        const lastEvent = [...d.qrEvents].reverse().find(e => e.tableId === t._id);
+        if (lastEvent && Date.now() - new Date(lastEvent.at).getTime() < 5000)
+            return badRequest(res, "Your order was just sent. Please wait a moment.");
+
+        const session = getSessionByHour(new Date().getHours());
+        const body: Doc[] = Array.isArray(req.body?.items) ? req.body.items : [];
+        if (!body.length || body.length > 30) return badRequest(res, "Please add 1 to 30 items");
+        const at = now();
+        const lines: Doc[] = [];
+        for (const line of body) {
+            const m = findById(d.menuItems, String(line.menuItem ?? ""));
+            if (!m || !m.status) return badRequest(res, "An item is no longer available. Please refresh the menu.");
+            if (!m.sessions.includes(session)) return badRequest(res, `${m.name} is not sold at this time`);
+            const qty = Math.floor(Number(line.qty));
+            if (!(qty >= 1 && qty <= 50)) return badRequest(res, "Quantity must be 1 to 50");
+            const size = m.sizes?.length ? m.sizes.find((s: Doc) => s.name === line.size) ?? m.sizes[0] : null;
+            const sugar = m.hasDrinkOptions ? String(line.sugar ?? "100%").slice(0, 10) : undefined;
+            const ice = m.hasDrinkOptions ? String(line.ice ?? "Normal ice").slice(0, 20) : undefined;
+            const note = String(line.note ?? "").trim().slice(0, 120);
+            // Prices always come from the menu, never from the phone
+            lines.push({
+                key: [m._id, size?.name, sugar, ice, note].join("|"), menuItem: m._id, name: m.name, nameKh: m.nameKh ?? "", emoji: m.emoji ?? "",
+                size: size?.name, sugar, ice, note, qty, unitPrice: Number(size?.price ?? m.price), source: "qr", addedAt: at
+            });
+        }
+
+        let order = open;
+        if (order) {
+            lines.forEach(line => {
+                const same = order!.items.find((item: Doc) => item.key === line.key);
+                if (same) same.qty += line.qty; else order!.items.push({...line});
+            });
+            Object.assign(order, orderTotals(order.items, order.discount), {updatedAt: at});
+        } else {
+            const createdAt = new Date(at);
+            const todayCount = d.orders.filter(o => format(new Date(o.createdAt), "yyyy-MM-dd") === format(createdAt, "yyyy-MM-dd")).length;
+            order = {
+                _id: newId(), orderNo: `${format(createdAt, "yyMMdd")}-${String(todayCount + 1).padStart(3, "0")}`,
+                type: "dine_in", table: t._id, session, items: lines.map(line => ({...line})), discount: 0, ...orderTotals(lines, 0),
+                note: "", status: "open", payment: null, cashier: "QR", source: "qr", qrNew: 0, qrLog: [],
+                createdAt: at, updatedAt: at, __v: 0
+            };
+            d.orders.push(order);
+        }
+        const itemCount = lines.reduce((sum, line) => sum + line.qty, 0);
+        order.qrNew = (order.qrNew ?? 0) + itemCount;
+        // Remember what came from the phone, so a staff save made from an older copy keeps it
+        order.qrLog = [...(order.qrLog ?? []), ...lines.map(line => ({...line}))];
+        const note = String(req.body?.note ?? "").trim().slice(0, 200);
+        if (note) order.note = [order.note, `📱 ${note}`].filter(Boolean).join(" · ");
+
+        d.qrEvents.push({
+            _id: newId(), at, tableId: t._id, tableName: t.name, orderId: order._id, orderNo: order.orderNo, itemCount,
+            total: Number(lines.reduce((sum, line) => sum + line.qty * line.unitPrice, 0).toFixed(2)),
+            items: lines.map(line => `${line.qty} x ${line.name}${line.size ? ` (${line.size})` : ""}`)
+        });
+        d.qrEvents = d.qrEvents.slice(-200);
+        return send(res, {status: 201, success: true, message: "Order sent", data: {orderNo: order.orderNo, itemCount, total: order.total}});
+    }
+
     // --- everything below needs a valid token ---
     const user = checkToken(req, res);
     if (!user) return;
@@ -400,7 +502,7 @@ export const mockApiHandler = async (req: NextApiRequest, res: Res) => {
         case "categories":
             return simpleCollection(req, res, {
                 list: () => d.categories, name: "Category", searchKeys: ["name"], unique: ["name"], statusFilter: true,
-                canDelete: id => (d.products.some(p => p.category === id) ? "Category is in use" : null)
+                canDelete: id => (d.products.some(p => p.category === id) || d.menuItems.some(m => m.category === id) ? "Category is in use" : null)
             }, a);
         case "units":
             return simpleCollection(req, res, {list: () => d.units, name: "Unit", searchKeys: ["name"], unique: ["name"]}, a);
@@ -647,6 +749,37 @@ export const mockApiHandler = async (req: NextApiRequest, res: Res) => {
         }
 
         case "dashboard": {
+            if (a === "sales") {
+                const date = String(req.query.date || today());
+                const dayOrders = d.orders.filter(o => format(new Date(o.createdAt), "yyyy-MM-dd") === date);
+                const paid = dayOrders.filter(o => o.status === "paid");
+                const sum = (list: Doc[]) => Number(list.reduce((s, o) => s + o.total, 0).toFixed(2));
+                const totalSales = sum(paid);
+                const best = new Map<string, Doc>();
+                paid.forEach(o => o.items.forEach((item: Doc) => {
+                    const row = best.get(item.menuItem) ?? {name: item.name, nameKh: item.nameKh, emoji: item.emoji, qty: 0, total: 0};
+                    row.qty += item.qty;
+                    row.total = Number((row.total + item.qty * item.unitPrice).toFixed(2));
+                    best.set(item.menuItem, row);
+                }));
+                const openOrders = d.orders.filter(o => o.status === "open");
+                return send(res, {status: 200, success: true, data: {
+                    date, totalSales, orderCount: paid.length,
+                    averageOrder: paid.length ? Number((totalSales / paid.length).toFixed(2)) : 0,
+                    openTables: openOrders.filter(o => o.table).length,
+                    openTabsTotal: sum(openOrders),
+                    bySession: ["morning", "afternoon", "evening"].map(session => {
+                        const list = paid.filter(o => o.session === session);
+                        return {session, total: sum(list), count: list.length};
+                    }),
+                    byPayment: ["cash", "khqr"].map(method => {
+                        const list = paid.filter(o => o.payment?.method === method);
+                        return {method, total: sum(list), count: list.length};
+                    }),
+                    bestSellers: [...best.values()].sort((x, y) => y.qty - x.qty).slice(0, 6),
+                    byHour: Array.from({length: 24}, (_, hour) => ({hour, total: sum(paid.filter(o => new Date(o.createdAt).getHours() === hour))}))
+                }});
+            }
             if (a === "overview")
                 return send(res, {status: 200, success: true, data: {overview: {
                     totalCategories: d.categories.length, totalSuppliers: d.suppliers.length,
@@ -682,6 +815,144 @@ export const mockApiHandler = async (req: NextApiRequest, res: Res) => {
             if (a === "delete" && b && req.method === "DELETE") {
                 d.files.delete(b);
                 return send(res, {status: 204, success: true, message: "File deleted successfully"});
+            }
+            return notFoundRoute(res);
+        }
+
+
+        // ================= POS (café & pub) =================
+        case "menu-items": {
+            const out = (m: Doc) => ({...clone(m), category: popCategory(m.category)});
+            if (!a && req.method === "GET") {
+                const {category, session, status} = req.query;
+                const rows = d.menuItems.filter(m =>
+                    (!category || m.category === category) &&
+                    (!session || m.sessions.includes(session)) &&
+                    (!status || m.status === (status === "true")));
+                return getMany(req, res, rows, ["name", "nameKh"], out);
+            }
+            if (!a && req.method === "POST") {
+                if (!req.body?.category) return badRequest(res, "Category is required");
+                req.body = {image: "", emoji: "🍽️", sizes: [], sessions: [], hasDrinkOptions: false, nameKh: "", ...req.body};
+            }
+            return simpleCollection(req, res, {list: () => d.menuItems, name: "Menu item", searchKeys: ["name", "nameKh"], unique: ["name"], out}, a);
+        }
+
+        case "tables": {
+            const openOrderOf = (tableId: string) => d.orders.find(o => o.status === "open" && o.table === tableId);
+            const out = (t: Doc) => {
+                const order = openOrderOf(t._id);
+                return {
+                    ...clone(t),
+                    currentOrder: order ? {
+                        _id: order._id, orderNo: order.orderNo, total: order.total, createdAt: order.createdAt,
+                        itemCount: order.items.reduce((sum: number, item: Doc) => sum + item.qty, 0),
+                        qrNew: order.qrNew ?? 0
+                    } : null
+                };
+            };
+            if (a && req.method === "DELETE" && openOrderOf(a)) return badRequest(res, "Table has an open order");
+            return simpleCollection(req, res, {list: () => d.tables, name: "Table", searchKeys: ["name"], unique: ["name"], statusFilter: true, out}, a);
+        }
+
+        case "orders": {
+            const popOrder = (o: Doc) => {
+                const t = findById(d.tables, o.table);
+                return {...clone(o), table: t ? {_id: t._id, name: t.name, zone: t.zone} : null};
+            };
+            const tableBusy = (tableId: string, exceptOrderId?: string) =>
+                d.orders.some(o => o.status === "open" && o.table === tableId && o._id !== exceptOrderId);
+            const cleanItems = (items: Doc[] = []) => items
+                .filter(item => Number(item.qty) > 0)
+                .map(item => ({
+                    key: item.key, menuItem: item.menuItem, name: item.name, nameKh: item.nameKh ?? "", emoji: item.emoji ?? "",
+                    size: item.size, sugar: item.sugar, ice: item.ice, note: item.note ?? "",
+                    qty: Number(item.qty), unitPrice: Number(item.unitPrice),
+                    ...(item.source ? {source: item.source, addedAt: item.addedAt} : {})
+                }));
+
+            // New QR orders since "after" (staff alerts)
+            if (a === "qr-feed" && req.method === "GET") {
+                const after = String(req.query.after ?? "");
+                return send(res, {status: 200, success: true, data: d.qrEvents.filter(e => !after || e.at > after), meta: {now: now()}});
+            }
+
+            if (!a) {
+                if (req.method === "GET") {
+                    const {date, session, status, type, table} = req.query;
+                    const rows = d.orders.filter(o =>
+                        (!date || format(new Date(o.createdAt), "yyyy-MM-dd") === date) &&
+                        (!session || o.session === session) &&
+                        (!status || o.status === status) &&
+                        (!type || o.type === type) &&
+                        (!table || o.table === table));
+                    return getMany(req, res, rows, ["orderNo"], popOrder);
+                }
+                if (req.method === "POST") {
+                    const body = req.body ?? {};
+                    const items = cleanItems(body.items);
+                    if (!items.length) return badRequest(res, "At least one item is required");
+                    const isDineIn = body.type === "dine_in";
+                    const tableId = isDineIn ? idOf(body.table) : null;
+                    if (isDineIn && !findById(d.tables, tableId)) return badRequest(res, "Please choose a table");
+                    if (isDineIn && tableBusy(tableId)) return badRequest(res, "This table already has an open order");
+                    const createdAt = new Date();
+                    const todayCount = d.orders.filter(o => format(new Date(o.createdAt), "yyyy-MM-dd") === format(createdAt, "yyyy-MM-dd")).length;
+                    const discount = Number(body.discount || 0);
+                    const order = {
+                        _id: newId(), orderNo: `${format(createdAt, "yyMMdd")}-${String(todayCount + 1).padStart(3, "0")}`,
+                        type: isDineIn ? "dine_in" : "takeaway", table: tableId, session: getSessionByHour(createdAt.getHours()),
+                        items, discount, ...orderTotals(items, discount), note: body.note ?? "",
+                        status: "open", payment: null, cashier: user.name ?? user.username ?? "",
+                        createdAt: createdAt.toISOString(), updatedAt: createdAt.toISOString(), __v: 0
+                    };
+                    d.orders.push(order);
+                    return send(res, {status: 201, success: true, message: "Order created successfully", data: popOrder(order)});
+                }
+                return notFoundRoute(res);
+            }
+
+            if (!isObjectId(a)) return badRequest(res, "Invalid ID");
+            const order = findById(d.orders, a);
+            if (!order) return notFound(res, "Order");
+
+            if (!b && req.method === "GET")
+                return send(res, {status: 200, success: true, data: popOrder(order)});
+            if (!b && req.method === "PUT") {
+                if (order.status !== "open") return badRequest(res, "Only open orders can be changed");
+                const body = req.body ?? {};
+                const items = body.items ? cleanItems(body.items) : order.items;
+                // Staff edited an older copy of this tab: add back what customers ordered by QR since then
+                const base = String(body.baseUpdatedAt ?? "");
+                if (base && body.items)
+                    (order.qrLog ?? []).filter((line: Doc) => line.addedAt > base).forEach((line: Doc) => {
+                        const same = items.find((item: Doc) => item.key === line.key);
+                        if (same) same.qty += line.qty; else items.push({...line});
+                    });
+                if (!items.length) return badRequest(res, "At least one item is required");
+                const discount = body.discount !== undefined ? Number(body.discount || 0) : order.discount;
+                Object.assign(order, {items, discount, ...orderTotals(items, discount), note: body.note ?? order.note, updatedAt: now()});
+                return send(res, {status: 200, success: true, message: "Order updated successfully", data: popOrder(order)});
+            }
+            if (b === "pay" && req.method === "PATCH") {
+                if (order.status !== "open") return badRequest(res, "Only open orders can be paid");
+                const payment = req.body?.payment;
+                if (!payment?.method) return badRequest(res, "Payment is required");
+                // A customer may have ordered more by QR while the cashier was taking payment
+                const expected = req.body?.expectedTotal;
+                if (expected !== undefined && Number(expected) !== Number(order.total))
+                    return send(res, {status: 409, success: false, message: "pos.alert.totalChanged", data: popOrder(order)});
+                Object.assign(order, {status: "paid", payment, paidAt: now(), updatedAt: now()});
+                return send(res, {status: 200, success: true, message: "Payment complete", data: popOrder(order)});
+            }
+            if (b === "seen" && req.method === "PATCH") {
+                order.qrNew = 0;
+                return send(res, {status: 200, success: true, data: popOrder(order)});
+            }
+            if (b === "cancel" && req.method === "PATCH") {
+                if (order.status !== "open") return badRequest(res, "Only open orders can be cancelled");
+                Object.assign(order, {status: "cancelled", updatedAt: now()});
+                return send(res, {status: 200, success: true, message: "Order cancelled", data: popOrder(order)});
             }
             return notFoundRoute(res);
         }

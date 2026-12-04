@@ -8,6 +8,7 @@ export const ApiEndpoints = {
         delete: "/api/files/delete"
     },
     dashboard: {
+        sales: "/api/dashboard/sales",
         overview: "/api/dashboard/overview",
         import: "/api/dashboard/imports",
         export: "/api/dashboard/exports",
@@ -24,5 +25,9 @@ export const ApiEndpoints = {
     productImportTemplate: "/api/products/import-template",
     import: "/api/imports",
     batch: "/api/batches",
-    export: "/api/exports"
+    export: "/api/exports",
+    // POS
+    menuItem: "/api/menu-items",
+    table: "/api/tables",
+    order: "/api/orders"
 }
